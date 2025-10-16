@@ -38,3 +38,6 @@ tasks:
     app-rebuild:
         cmds:
             - docker compose exec -it app mvn compile
+    app-stats:
+        cmds:
+            - docker stats $(docker compose ps -q app)

@@ -2,28 +2,28 @@
 #GET http://localhost:8076/api/v1/prime-numbers/count/slow/1?targetNumber=540943785453
 ### Slow
 
-GET http://localhost:8076/api/v1/prime-numbers/count/slow/1?howMany=5409
+GET {{ app_host}}/api/v1/prime-numbers/count/slow/1?howMany=5409
 
 ###
 
-GET http://localhost:8076/api/v1/prime-numbers/count/slow/1?howMany=540934
+GET {{ app_host}}/api/v1/prime-numbers/count/slow/1?howMany=540934
 
 ###
 
-GET http://localhost:8076/api/v1/prime-numbers/count/medium/1?howMany=5409344
+GET {{ app_host}}/api/v1/prime-numbers/count/medium/1?howMany=5409344
 
 ###
 
-#GET http://localhost:8076/api/v1/prime-numbers/count/most/1?howMany=5409344
+#GET {{ app_host }}/api/v1/prime-numbers/count/most/1?howMany=5409344
 
 # @timeout 99999
-GET http://localhost:8076/api/v1/prime-numbers/count/most/1?howMany=540934456
+GET {{ app_host}}/api/v1/prime-numbers/count/most/1?howMany=540934456
 
 ###  2147483647
 ###  540934534
 
-GET http://localhost:8076/api/v1/prime-numbers/count/slow/2?howMany=5409
+GET {{ app_host}}/api/v1/prime-numbers/count/slow/2?howMany=5409
 
 ###
 
-GET http://localhost:8076/api/v1/prime-numbers/count/slow/?targetNumber=5409
+GET {{ app_host}}/api/v1/prime-numbers/count/slow/?targetNumber=5409

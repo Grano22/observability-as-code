@@ -20,6 +20,8 @@ services:
     networks:
       - cluster
       - otel-collector-sidecar
+    cpus: 4.0
+    mem_limit: 4g
 
   otel-collector:
     image: otel/opentelemetry-collector-contrib:latest

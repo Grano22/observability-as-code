@@ -43,6 +43,7 @@ Use only `docker_stats` receiver:
 * ❌ Limited only to the docker/docker swarm environment
 * ❌ Limited numbers of available metrics
 * ❌ Docker socket must be exposed to the container - security risk
+* ❌ Stability of all provided metrics: Development
   * ➡️ Can be used with read only mount inside sidecar
 * Available data sources:
   * container_cpu_throttling_time [vector]

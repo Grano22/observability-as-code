@@ -3,6 +3,9 @@ receivers:
   docker_stats:
     collection_interval: 10s
     endpoint: "unix:///var/run/docker.sock"
+    container_labels_to_metric_labels:
+      com.docker.compose.project: container.stack_name
+      com.docker.compose.service: container.service_name
     metrics:
       container.cpu.utilization:
         enabled: true
@@ -13,6 +16,8 @@ receivers:
       container.cpu.usage.usermode:
         enabled: true
       container.cpu.logical.count:
+        enabled: false
+      container.cpu.limit:
         enabled: true
       container.cpu.shares:
         enabled: true
@@ -29,16 +34,27 @@ receivers:
 
 
 processors:
-  resourcedetection/docker:
-    detectors: [env, docker]
-    timeout: 2s
-  batch:
+  filter/specific_container:
+    error_mode: propagate
+    metrics:
+      metric:
+        - IsMatch(name, "^container\\.") and resource.attributes["container.service_name"] != "app"
+  transform/add_container_specific_labels:
+    metric_statements:
+      - context: datapoint
+        conditions:
+          - IsMatch(metric.name, "^container\\.")
+        statements:
+          - set(attributes["container_name"], resource.attributes["container.name"])
+          - set(attributes["container_stack_name"], resource.attributes["container.stack_name"])
+          - set(attributes["container_service_name"], resource.attributes["container.service_name"])
+  batch: {}
 
 exporters:
   debug:
     verbosity: detailed
   prometheus:
-    endpoint: "0.0.0.0:8889" # prometheus:9090
+    endpoint: "0.0.0.0:8889"
     const_labels:
       environment: "dev"
 
@@ -47,7 +63,7 @@ service:
   pipelines:
     metrics:
       receivers: [docker_stats]
-      processors: [resourcedetection/docker, batch]
+      processors: [filter/specific_container, transform/add_container_specific_labels, batch]
       exporters: [prometheus, debug]
 
 extensions:
