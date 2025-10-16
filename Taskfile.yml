@@ -1,5 +1,9 @@
 version: '3'
 
+vars:
+    DOCKER_GID:
+        sh: "getent group docker | cut -d: -f3"
+
 env:
     DOCKER_BUILDKIT: 1
     COMPOSE_DOCKER_CLI_BUILD: 1
@@ -13,6 +17,7 @@ env:
     ALERTMANAGER_PORT: 9096
     GRAFANA_PORT: 3087
     APP_PORT: 8076
+    DOCKER_GID: "{{.DOCKER_GID}}"
 
 tasks:
     install-deps:
@@ -30,3 +35,6 @@ tasks:
     app-exec:
         cmds:
             - docker compose exec -it app /bin/bash
+    app-rebuild:
+        cmds:
+            - docker compose exec -it app mvn compile

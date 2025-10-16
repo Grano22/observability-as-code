@@ -1,0 +1,55 @@
+receivers:
+  # dockerstatsreceiver docs: https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/dockerstatsreceiver/documentation.md
+  docker_stats:
+    collection_interval: 10s
+    endpoint: "unix:///var/run/docker.sock"
+    metrics:
+      container.cpu.utilization:
+        enabled: true
+      container.cpu.usage.total:
+        enabled: true
+      container.cpu.usage.kernelmode:
+        enabled: true
+      container.cpu.usage.usermode:
+        enabled: true
+      container.cpu.logical.count:
+        enabled: true
+      container.cpu.shares:
+        enabled: true
+      container.cpu.throttling_data.periods:
+        enabled: true
+      container.cpu.throttling_data.throttled_periods:
+        enabled: true
+      container.cpu.throttling_data.throttled_time:
+        enabled: true
+      container.cpu.usage.percpu:
+        enabled: true
+      container.cpu.usage.system:
+        enabled: true
+
+
+processors:
+  resourcedetection/docker:
+    detectors: [env, docker]
+    timeout: 2s
+  batch:
+
+exporters:
+  debug:
+    verbosity: detailed
+  prometheus:
+    endpoint: "0.0.0.0:8889" # prometheus:9090
+    const_labels:
+      environment: "dev"
+
+service:
+  extensions: [health_check]
+  pipelines:
+    metrics:
+      receivers: [docker_stats]
+      processors: [resourcedetection/docker, batch]
+      exporters: [prometheus, debug]
+
+extensions:
+  health_check:
+

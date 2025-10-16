@@ -1,0 +1,1 @@
+* [ ] Fix permissions with docker socket (avoid using root as user)

@@ -13,8 +13,32 @@ services:
     environment:
         - JAVA_OPTS=-Dspring.devtools.restart.enabled=true -Dspring.devtools.livereload.enabled=true
         - SPRING_PROFILES_ACTIVE=dev
-    #restart: no
+        - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
+        - OTEL_METRICS_EXPORTER=otlp
+        - OTEL_TRACES_EXPORTER=otlp
     restart: unless-stopped
+    networks:
+      - cluster
+      - otel-collector-sidecar
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:latest
+#    build:
+#      context: .
+#      dockerfile: ./otel-collector/Dockerfile
+    container_name: otel-collector
+    command: ["--config=/etc/otel-collector/config.yaml"]
+    volumes:
+      - ./otel-collector/config.yaml:/etc/otel-collector/config.yaml
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    #pid: "service:app"
+    #network_mode: "service:app"
+    user: "0:${DOCKER_GID}"
+    networks:
+      - otel-collector-sidecar
+    depends_on:
+      - app
+
   smtp:
     image: ixdotai/smtp:v0.7.6
     container_name: smtp
@@ -34,6 +58,9 @@ services:
       - "${POSTGRES_PORT:-5488}:5432"
     volumes:
       - postgres:/var/lib/postgresql/data
+    networks:
+      - cluster
+
   loki:
     image: grafana/loki:3.4.3
     container_name: loki
@@ -47,6 +74,9 @@ services:
       - ./loki:/etc/loki/
     ports:
       - "${LOKI_PORT:-3100}:3100"
+    networks:
+      - cluster
+
   prometheus:
     image: prom/prometheus:v3.2.1
     container_name: prometheus
@@ -57,6 +87,10 @@ services:
       - --config.file=/etc/prometheus/prometheus.yml
     ports:
       - "${PROMETHEUS_PORT:-9090}:9090"
+    networks:
+      - cluster
+      - otel-collector-sidecar
+
   alertmanager:
     image: prom/alertmanager:v0.28.1
     container_name: alertmanager
@@ -64,6 +98,9 @@ services:
       - ./alertmanager:/etc/alertmanager/
     ports:
       - "${ALERTMANAGER_PORT:-9093}:9093"
+    networks:
+      - cluster
+
   grafana:
     image: grafana/grafana:${GRAFANA_VERSION:-12.2.0}
     #image: grafana/grafana-oss:main
@@ -83,6 +120,13 @@ services:
       - ./grafana/grafana.ini:/etc/grafana/grafana.ini
     ports:
       - "${GRAFANA_PORT:-3000}:3000"
+    networks:
+      - cluster
+
 volumes:
   postgres:
     driver: local
+
+networks:
+  cluster:
+  otel-collector-sidecar:
