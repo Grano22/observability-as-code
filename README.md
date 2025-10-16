@@ -51,6 +51,10 @@ export DOCKER_GID
 docker compose down -v --remove-orphans
 ```
 
+## ❗ Disclaimer ❗
+
+This repo is based on [https://github.com/grafana/demo-prometheus-and-grafana-alerts](https://github.com/grafana/demo-prometheus-and-grafana-alerts) where author **Pepe Cano** has written original demo. I asked author for permission to use his awesome work as a base for this repo purposes and he agreed.
+
 ---
 
 Used documentation
