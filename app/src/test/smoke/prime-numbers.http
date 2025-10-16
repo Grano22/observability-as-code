@@ -1,29 +1,20 @@
-#GET http://localhost:8076/api/v1/prime-numbers/count/slow/1?targetNumber=5409437854539874537986453543
-#GET http://localhost:8076/api/v1/prime-numbers/count/slow/1?targetNumber=540943785453
-### Slow
+### Slow - single core
 
-GET {{ app_host}}/api/v1/prime-numbers/count/slow/1?howMany=5409
+GET {{ app_host}}/api/v1/prime-numbers/count/slow/1?howMany=5409832463248762347864238
 
-###
+### Slow - multicore
 
-GET {{ app_host}}/api/v1/prime-numbers/count/slow/1?howMany=540934
+GET {{ app_host}}/api/v1/prime-numbers/count/slow/4?howMany=5409832463248762347864238
 
-###
+### Medium - single core
 
-GET {{ app_host}}/api/v1/prime-numbers/count/medium/1?howMany=5409344
+GET {{ app_host}}/api/v1/prime-numbers/count/medium/1?howMany=540934
 
-###
+### Medium - multicore
 
-#GET {{ app_host }}/api/v1/prime-numbers/count/most/1?howMany=5409344
+GET {{ app_host}}/api/v1/prime-numbers/count/medium/4?howMany=5409344
+
+### Most optimized - signle core
 
 # @timeout 99999
 GET {{ app_host}}/api/v1/prime-numbers/count/most/1?howMany=540934456
-
-###  2147483647
-###  540934534
-
-GET {{ app_host}}/api/v1/prime-numbers/count/slow/2?howMany=5409
-
-###
-
-GET {{ app_host}}/api/v1/prime-numbers/count/slow/?targetNumber=5409

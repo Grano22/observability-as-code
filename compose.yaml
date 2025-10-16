@@ -24,17 +24,12 @@ services:
     mem_limit: 4g
 
   otel-collector:
-    image: otel/opentelemetry-collector-contrib:latest
-#    build:
-#      context: .
-#      dockerfile: ./otel-collector/Dockerfile
+    image: otel/opentelemetry-collector-contrib:0.138.0-nightly.4ab263f
     container_name: otel-collector
     command: ["--config=/etc/otel-collector/config.yaml"]
     volumes:
       - ./otel-collector/config.yaml:/etc/otel-collector/config.yaml
       - /var/run/docker.sock:/var/run/docker.sock:ro
-    #pid: "service:app"
-    #network_mode: "service:app"
     user: "0:${DOCKER_GID}"
     networks:
       - otel-collector-sidecar

@@ -1,70 +1,62 @@
-# Demo Alerting in Prometheus and Grafana 
+# Demo - CPU usage dashboard in the Grafana
 
-Grafana Alerting is built on the Prometheus Alerting model. This demo project showcases the similarities between Prometheus and Grafana alerting systems, covering topics such as:
+## ℹ️ Overview
 
-- Creating alerts in Prometheus
-- Recreating the same alerts using Grafana
-- Setting up alerts based on Loki logs
-- Exploring alerting components like evaluation groups and notification policies
-- Creating template notifications
-- And more!
+![Dashboard preview](./documentation/cpu_usage_dashboard_overview.jpg)
 
-This project pairs well with this [Alerting Presentation Template](https://docs.google.com/presentation/d/1XvJnBlNnXUjiS409ABN4NxNkFZoYDmoRKKoJqsvln-g/edit?usp=sharing). Together, they provide an excellent starting point for presenting the Prometheus Alerting model and demonstrating its use in Grafana.
+## 📚 Used technologies
+* Docker (tested on docker 28.3.3, docker compose plugin v2.18.1)
+* Grafana
+* Prometheus
+* OTEL Collector Contrib + docker_state (dockerstatsreceiver) receiver
+* Java 25 + Spring boot 3.5.6 + mvn 4.0.0-rc-4 (Demo app)
 
-## Run the demo environment
+__Tested on WSL Ubuntu Distro__
 
-This repository includes a [Docker Compose setup](./docker-compose.yaml) that runs Grafana, Prometheus, Prometheus Alertmanager, Loki, and an SMTP server for testing email notifications.
+## How to run the project?
 
-To run the demo environment:
+Using taskfile.yml:
 
-```bash
-docker compose up
+```shell
+task start-dev
 ```
 
-You can then access:
-- Grafana: [http://localhost:3000](http://localhost:3000/)
-- Prometheus web UI: [http://localhost:9090](http://localhost:9090/)
-- Alertmanager web UI: [http://localhost:9093](http://localhost:9093/)
+Using shell:
 
-### Generating test data
+```shell
+source .env.dev
 
-This demo uses [Grafana k6](https://grafana.com/docs/k6) to generate test data for Prometheus and Loki.
+DOCKER_GID=$(getent group docker | cut -d: -f3)
+export DOCKER_GID
 
-The [k6 tests in the `testdata` folder](./testdata/) inject Prometheus metrics and Loki logs that you can use to define alert queries and conditions. 
+docker compose up -d
+```
 
-1. Install **k6 v1.2.0** or later.
+## How to stop the project?
 
-2. Run a k6 test with the following command:
+Using taskfile.yml:
 
-    ```bash
-    k6 run testdata/<FILE>.js
-    ```
+```shell
+task stop-dev
+```
 
-You can modify and run the k6 scripts to simulate different alert scenarios.
-For details on inserting data into Prometheus or Loki, see the `xk6-client-prometheus-remote` and `xk6-loki` APIs.
+Using shell:
 
-### Receive webhook notifications
+```shell
+source .env.dev
 
-One of the simplest ways to receive alert notifications is by using a Webhook.  You can use [`webhook.site`](https://webhook.site/) to create Webhook URLs and view the incoming messages.
+DOCKER_GID=$(getent group docker | cut -d: -f3)
+export DOCKER_GID
 
-- For Prometheus alertmanager: 
-  
-  Set the Webhook URL to the [alertmanager.yml](./alertmanager/alertmanager.yml) configuration file.
+docker compose down -v --remove-orphans
+```
 
-- For Grafana:
-  
-  Create a Webhook contact point and assign it to the notification policy.
+---
 
-### Receive mail notifications
+Used documentation
 
-You can also configure notifications to be sent via your Gmail account using an [App Password](https://support.google.com/accounts/answer/185833?hl=en). After creating your App password:
+* [OTEL Collector - Filter processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/28faa0317dcffd03f5267e245f2f30436176eddf/processor/filterprocessor)
+* [OTEL Collector - Transform processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/28faa0317dcffd03f5267e245f2f30436176eddf/processor/transformprocessor)
+* [OTEL Collector - docker_stats](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/dockerstatsreceiver/documentation.md)
 
-- For Prometheus Alertmanager:
-
-  Replace `your_mail@gmail` with your Gmail address in the [alertmanager.yml](./alertmanager/alertmanager.yml) configuration file.
-
-  Copy `alertmanager/smtp_auth_password.example` to `alertmanager/smtp_auth_password` and set your password.
-
-- For Grafana:
-
-  Copy `environments/smpt.env.example` to `environments/smpt.env` and set the appropriate environment variables values.
+**Remember** - use **name** in the metric context, **metric.name** in the datapoint context
